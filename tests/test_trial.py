@@ -12,6 +12,7 @@ from qtpy.QtWidgets import QCheckBox
 from qtpy.QtWidgets import QComboBox
 from qtpy.QtWidgets import QDialog
 from qtpy.QtWidgets import QDoubleSpinBox
+from qtpy.QtWidgets import QLabel
 from qtpy.QtWidgets import QLineEdit
 from qtpy.QtWidgets import QSpinBox
 from qtpy.QtWidgets import QTreeWidget
@@ -225,6 +226,21 @@ def test_tree_dialog_initialization(mock_trial: Trial) -> None:
     assert tree_dialog.tree_widget.isHeaderHidden() is True
     assert tree_dialog.trial == mock_trial
     assert tree_dialog.tree_widget.topLevelItemCount() == 18
+
+
+def test_tree_dialog_tooltips(qtbot: QtBot, mock_trial: Trial) -> None:
+    dialog = TreeDialog(mock_trial)
+    qtbot.addWidget(dialog)
+    tree = dialog.tree_widget
+    labels = tree.findChildren(QLabel)
+    controls = [*labels, *tree.findChildren(QCheckBox)]
+    assert {w.text() for w in controls} == set(vstt.trial.trial_labels().values())
+    for widget in controls:
+        assert widget.toolTip()
+        assert widget.toolTip() != widget.text()
+    for label in labels:
+        editor = label.parentWidget().layout().itemAt(1).widget()
+        assert editor.toolTip() == label.toolTip()
 
 
 def test_tree_dialog_updates_trial(qtbot: QtBot, mock_trial: Trial) -> None:

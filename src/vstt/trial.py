@@ -145,6 +145,46 @@ def trial_groups() -> dict[str, list[str]]:
     }
 
 
+_TRIAL_TOOLTIPS = {
+    "weight": "Repeat this trial up to this many times within the time limit.",
+    "condition_timeout": "Limit the total time for all repetitions. Use 0 for no limit.",
+    "num_targets": "Set the number of outer targets around the circle.",
+    "target_order": "Choose fixed to follow the sequence in Target indices.",
+    "target_indices": "For fixed order, enter indices separated by spaces. Target 0 is at the top, then count clockwise.",
+    "add_central_target": "Return to a central target after each outer target unless automatic centering is on.",
+    "hide_target_when_reached": "Hide the reached target while waiting for the next one.",
+    "turn_target_to_green_when_reached": "Mark a successful hit by changing the target color to green.",
+    "show_target_labels": "Show the text from Target labels inside the outer targets.",
+    "target_labels": "Enter one label per outer target, separated by spaces, starting at the top and going clockwise.",
+    "fixed_target_intervals": "Use the target display duration to schedule outer targets, even after an early hit.",
+    "target_duration": "Set the time allowed for each outer target, or the interval between targets in fixed mode.",
+    "central_target_duration": "Set the time allowed to return to the center. Fixed intervals ignore this setting.",
+    "pre_target_delay": "Wait this long before each outer target. Fixed intervals ignore this delay.",
+    "pre_central_target_delay": "Wait this long before the central target. Fixed intervals ignore this delay.",
+    "pre_first_target_extra_delay": "Add time to the first outer target delay only. Fixed intervals ignore this delay.",
+    "target_distance": "Set the distance from the center to each outer target. A value of 0.4 means 40% of screen height.",
+    "target_size": "Set the radius of each outer target as a fraction of screen height.",
+    "central_target_size": "Set the radius of the central target as a fraction of screen height.",
+    "show_inactive_targets": "Keep inactive targets visible in gray.",
+    "ignore_incorrect_targets": "Clear this to advance when the cursor reaches a wrong outer target.",
+    "play_sound": "Play a short tone when a target appears.",
+    "use_joystick": "Use a connected joystick instead of the mouse for this trial.",
+    "joystick_max_speed": "Limit movement per frame. Multiply by the refresh rate for screen heights per second.",
+    "show_cursor": "Show a cross at the current cursor position.",
+    "cursor_size": "Set the width and height of the cursor cross as a fraction of screen height.",
+    "show_cursor_path": "Draw the route the cursor takes as it moves.",
+    "automove_cursor_to_center": "Reset the cursor before each outer target and skip the return to a central target.",
+    "freeze_cursor_between_targets": "Hold the cursor in place during the wait for a target.",
+    "cursor_rotation_degrees": "Rotate the direction of cursor movement anticlockwise by this angle.",
+    "post_trial_delay": "Pause after each repetition. Set a positive delay to allow time for results.",
+    "post_trial_display_results": "Show results for this trial during the delay between trials.",
+    "post_block_delay": "Pause after the last repetition. Set a positive delay to allow time for combined results.",
+    "post_block_display_results": "Show combined results for these repetitions during the final delay.",
+    "show_delay_countdown": "Show the seconds remaining during pauses between trials and blocks.",
+    "enter_to_skip_delay": "Allow the participant to press Enter to end a pause early.",
+}
+
+
 class TreeDialog(QDialog):
     def __init__(self, trial: Trial):
         super().__init__()
@@ -202,11 +242,13 @@ class TreeDialog(QDialog):
         layout.setContentsMargins(0, 0, 0, 0)  # Remove extra margins
 
         # Create label and input widget
-        label = QLabel(label_text)
         input_widget = self._create_input_widget(label_text, key, value)
+        input_widget.setToolTip(_TRIAL_TOOLTIPS[key])
 
         # Add label and input widget to the layout
         if not isinstance(value, bool):  # put checkbox in front of the label
+            label = QLabel(label_text)
+            label.setToolTip(input_widget.toolTip())
             layout.addWidget(label)
         layout.addWidget(input_widget)
         layout.addStretch()  # Add stretch to align everything neatly
