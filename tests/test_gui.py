@@ -7,10 +7,26 @@ import qt_test_utils as qtu
 from pytest import MonkeyPatch
 from qtpy.QtWidgets import QFileDialog
 from qtpy.QtWidgets import QInputDialog
+from qtpy.QtWidgets import QMessageBox
 
 import vstt
 from vstt.experiment import Experiment
 from vstt.gui import Gui
+
+
+def test_gui_about(monkeypatch: MonkeyPatch) -> None:
+    gui = Gui()
+    messages: list[str] = []
+
+    def capture_about(parent: Gui, title: str, text: str) -> None:
+        messages.append(text)
+
+    monkeypatch.setattr(QMessageBox, "about", capture_about)
+    gui.about()
+    assert vstt.__version__ in messages[0]
+    assert 'href="https://vstt.readthedocs.io/"' in messages[0]
+    assert 'href="https://github.com/ssciwr/vstt"' in messages[0]
+    assert "MIT License" in messages[0]
 
 
 def test_gui_run_no_trials() -> None:

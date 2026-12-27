@@ -225,8 +225,11 @@ class Gui(QtWidgets.QMainWindow):
         QtWidgets.QMessageBox.about(
             self,
             "About VSTT",
-            f"Visuomotor Serial Targeting Task (VSTT)\n\nVersion {vstt.__version__}\n\n"
-            + "https://ssciwr.github.io/vstt",
+            f"<p><b>Visuomotor Serial Targeting Task (VSTT) {vstt.__version__}</b></p>"
+            "<p>Design, run and analyze motor skill acquisition experiments.</p>"
+            '<p><a href="https://vstt.readthedocs.io/">Documentation</a> · '
+            '<a href="https://github.com/ssciwr/vstt">Source code</a></p>'
+            "<p>Released under the MIT License.</p>",
         )
 
     def check_for_updates(self) -> None:
