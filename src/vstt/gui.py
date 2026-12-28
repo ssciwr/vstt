@@ -24,6 +24,8 @@ from vstt.update import do_pip_upgrade
 class Gui(QtWidgets.QMainWindow):
     def __init__(self, filename: str | None = None, win: Window | None = None):
         super().__init__()
+        icon_path = pathlib.Path(__file__).with_name("vstt.ico")
+        self.setWindowIcon(QtGui.QIcon(str(icon_path)))
         self.experiment = Experiment()
         self._win = win
 

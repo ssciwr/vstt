@@ -47,8 +47,10 @@ Section "install"
         setErrorLevel 1
         quit
     ${EndIf}
+    SetOutPath "$LOCALAPPDATA\VSTT"
+    File "src\vstt\vstt.ico"
     # desktop shortcut
-    CreateShortCut "$DESKTOP\${VSTT_NAME}.lnk" "$INSTDIR\pythonw.exe" "-m vstt" ""
+    CreateShortCut "$DESKTOP\${VSTT_NAME}.lnk" "$INSTDIR\pythonw.exe" "-m vstt" "$LOCALAPPDATA\VSTT\vstt.ico"
     # startmenu shortcut
-    CreateShortCut "$SMPROGRAMS\${VSTT_NAME}.lnk" "$INSTDIR\pythonw.exe" "-m vstt" ""
+    CreateShortCut "$SMPROGRAMS\${VSTT_NAME}.lnk" "$INSTDIR\pythonw.exe" "-m vstt" "$LOCALAPPDATA\VSTT\vstt.ico"
 SectionEnd

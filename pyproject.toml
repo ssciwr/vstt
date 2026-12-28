@@ -67,6 +67,9 @@ docs = [
   "ipywidgets",
 ]
 
+[tool.setuptools.package-data]
+vstt = ["py.typed", "vstt.ico"]
+
 [tool.setuptools.dynamic]
 version = { attr = "vstt.__version__" }
 

@@ -13,6 +13,12 @@ from vstt.experiment import Experiment
 from vstt.gui import Gui
 
 
+def test_gui_window_icon() -> None:
+    gui = Gui(filename=None)
+    assert not gui.windowIcon().pixmap(32, 32).isNull()
+    gui.close()
+
+
 def test_gui_run_no_trials() -> None:
     gui = Gui(filename=None)
     # remove trial conditions
