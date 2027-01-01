@@ -16,6 +16,7 @@ from qtpy.QtWidgets import QLineEdit
 from qtpy.QtWidgets import QSpinBox
 from qtpy.QtWidgets import QTreeWidget
 from qtpy.QtWidgets import QVBoxLayout
+from qtpy.QtWidgets import QWidget
 
 import vstt
 from vstt.trial import TreeDialog
@@ -82,6 +83,7 @@ def test_import_trial() -> None:
         "turn_target_to_green_when_reached": False,
         "target_labels": "0 1 2 3 4 5",
         "fixed_target_intervals": False,
+        "fixed_target_interval": 1.5,
         "target_duration": 3,
         "central_target_duration": 3,
         "pre_target_delay": 0,
@@ -117,6 +119,7 @@ def test_import_trial() -> None:
         assert trial[key] == trial_dict[key]  # type: ignore
     # if any keys are missing, default values are used instead
     missing_keys = [
+        "fixed_target_interval",
         "weight",
         "cursor_rotation_degrees",
         "post_trial_delay",
@@ -154,6 +157,7 @@ def test_validate_trial_durations() -> None:
     assert vtrial["post_trial_delay"] == approx(0.2)
     assert vtrial["post_block_delay"] == approx(0.7)
     # negative durations are cast to zero
+    trial["fixed_target_interval"] = -1
     trial["target_duration"] = -1
     trial["central_target_duration"] = -0.8
     trial["pre_target_delay"] = -0.1
@@ -162,6 +166,7 @@ def test_validate_trial_durations() -> None:
     trial["post_trial_delay"] = -0.2
     trial["post_block_delay"] = -0.7
     vtrial = vstt.trial.import_and_validate_trial(trial)
+    assert vtrial["fixed_target_interval"] == 0
     assert vtrial["target_duration"] == 0
     assert vtrial["central_target_duration"] == 0
     assert vtrial["pre_target_delay"] == 0
@@ -233,9 +238,18 @@ def test_tree_dialog_updates_trial(qtbot: QtBot, mock_trial: Trial) -> None:
     """
     dialog = TreeDialog(mock_trial)
     qtbot.addWidget(dialog)
-    checkbox = dialog.tree_widget.itemWidget(
-        dialog.tree_widget.topLevelItem(0).child(3), 0
-    ).findChild(QCheckBox)
+    target_settings = vstt.trial.trial_groups()["Target Settings:"]
+
+    def setting(key: str) -> QWidget:
+        group = dialog.tree_widget.topLevelItem(0)
+        assert group is not None
+        widget = dialog.tree_widget.itemWidget(
+            group.child(target_settings.index(key)), 0
+        )
+        assert widget is not None
+        return widget
+
+    checkbox = setting("add_central_target").findChild(QCheckBox)
     assert checkbox is not None
     initial_state = checkbox.isChecked()
     qtbot.mouseClick(
@@ -243,22 +257,23 @@ def test_tree_dialog_updates_trial(qtbot: QtBot, mock_trial: Trial) -> None:
     )  # Simulate user clicking 'add_central_target'
     assert dialog.trial["add_central_target"] != initial_state
 
-    spinbox = dialog.tree_widget.itemWidget(
-        dialog.tree_widget.topLevelItem(0).child(0), 0
-    ).findChild(QSpinBox)
+    spinbox = setting("num_targets").findChild(QSpinBox)
     assert spinbox is not None
     spinbox.selectAll()
     qtbot.keyPress(spinbox, Qt.Key_Backspace)
     qtbot.keyClicks(spinbox, "10")  # Simulate user updating 'num_targets' to '10'
     assert dialog.trial["num_targets"] == 10
 
-    double_spinbox = dialog.tree_widget.itemWidget(
-        dialog.tree_widget.topLevelItem(0).child(15), 0
-    ).findChild(QDoubleSpinBox)
+    interval = setting("fixed_target_interval").findChild(QDoubleSpinBox)
+    assert interval is not None
+    interval.setValue(1.5)
+    assert dialog.trial["fixed_target_interval"] == 1.5
+
+    double_spinbox = setting("target_size").findChild(QDoubleSpinBox)
+    assert double_spinbox is not None
     double_spinbox.setLocale(
         QLocale(QLocale.English)
     )  # Explicitly set the double_spinbox’s locale
-    assert double_spinbox is not None
     double_spinbox.selectAll()
     qtbot.keyPress(double_spinbox, Qt.Key_Backspace)
     qtbot.keyClicks(
@@ -266,9 +281,7 @@ def test_tree_dialog_updates_trial(qtbot: QtBot, mock_trial: Trial) -> None:
     )  # Simulate user updating 'target_size' to '0.08'
     assert math.isclose(dialog.trial["target_size"], 0.08) is True
 
-    combobox = dialog.tree_widget.itemWidget(
-        dialog.tree_widget.topLevelItem(0).child(1), 0
-    ).findChild(QComboBox)
+    combobox = setting("target_order").findChild(QComboBox)
     assert combobox is not None
     qtbot.keyClicks(
         combobox, "fixed"
@@ -276,9 +289,7 @@ def test_tree_dialog_updates_trial(qtbot: QtBot, mock_trial: Trial) -> None:
     assert combobox.currentText() in ["clockwise", "anti-clockwise", "random", "fixed"]
     assert dialog.trial["target_order"] == "fixed"
 
-    line_edit = dialog.tree_widget.itemWidget(
-        dialog.tree_widget.topLevelItem(0).child(7), 0
-    ).findChild(QLineEdit)
+    line_edit = setting("target_labels").findChild(QLineEdit)
     assert line_edit is not None
     line_edit.selectAll()
     qtbot.keyPress(line_edit, Qt.Key_Backspace)

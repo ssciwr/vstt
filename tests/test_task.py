@@ -9,11 +9,13 @@ import numpy as np
 import pyautogui
 import pytest
 from psychopy.visual.window import Window
+from pytest_mock import MockerFixture
 
 import vstt
 from vstt.experiment import Experiment
 from vstt.geom import points_on_circle
 from vstt.task import MotorTask
+from vstt.task import TrialData
 
 
 def move_mouse_to_target(
@@ -165,6 +167,51 @@ def test_task_no_automove_to_center(
         )
     for dest in ["target", "center"]:
         assert np.all(data[f"to_{dest}_success"][0][0])
+
+
+@pytest.mark.parametrize("early_hit", [False, True])
+def test_short_targets_at_fixed_intervals(
+    mocker: MockerFixture, early_hit: bool
+) -> None:
+    trial = dict(vstt.trial.default_trial())
+    trial.update(
+        fixed_target_intervals=True,
+        fixed_target_interval=1.5,
+        target_duration=0.5,
+        add_central_target=False,
+        hide_target_when_reached=False,
+        play_sound=False,
+    )
+    data = TrialData(trial, np.random.default_rng())
+    task = mocker.Mock()
+    tm = mocker.Mock()
+    tm.final_target_display_time_previous_trial = 0.0
+    tm.targets.xys = np.array([[1.0, 0.0], [-1.0, 0.0]])
+    tm.point_rotator.return_value = np.array([1.0, 0.0]) if early_hit else np.zeros(2)
+    flip = mocker.patch("vstt.vis.draw_and_flip")
+    # Advance one frame per flip without relying on the host's frame rate.
+    tm.clock.getTime.side_effect = lambda: flip.call_count / 60
+
+    changes: list[tuple[int | None, float]] = []
+    mocker.patch(
+        "vstt.vis.update_target_colors",
+        side_effect=lambda targets, show, index, *args: changes.append(
+            (index, tm.clock.getTime())
+        ),
+    )
+    for index in range(2):
+        MotorTask._do_target(task, trial, index, tm, data)
+        times = data.to_target_timestamps[index]
+        start = data.to_target_num_timestamps_before_visible[index]
+        onset = (index + 1) * 1.5
+        assert times[start] == pytest.approx(onset, abs=2 / 60)
+        if index or not early_hit:
+            assert times[-1] == pytest.approx(onset + 0.5, abs=2 / 60)
+
+    assert data.to_target_success == [early_hit, False]
+    # Even after an early hit, the target stays visible only until its deadline.
+    assert [index for index, _ in changes] == [0, None, 1]
+    assert [time for _, time in changes] == pytest.approx([1.5, 2.0, 3.0], abs=2 / 60)
 
 
 def test_task_fixed_intervals_no_user_input(window: Window) -> None:

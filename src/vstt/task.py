@@ -282,12 +282,17 @@ class MotorTask:
         mouse_pos = tm.cursor.pos
         stop_waiting_time = 0.0
         stop_target_time = 0.0
+        hide_previous_at = None
         if trial["fixed_target_intervals"]:
             num_completed_targets = len(trial_data.to_target_timestamps)
-            stop_waiting_time = (num_completed_targets + 1) * trial[
-                "target_duration"
-            ] - tm.final_target_display_time_previous_trial
-            stop_target_time = stop_waiting_time + trial["target_duration"]
+            duration = trial["target_duration"]
+            interval = max(duration, trial["fixed_target_interval"])
+            onset = (num_completed_targets + 1) * interval
+            stop_waiting_time = onset - tm.final_target_display_time_previous_trial
+            stop_target_time = stop_waiting_time + duration
+            if num_completed_targets and interval > duration:
+                # Even when a hit stays visible, clear it before the gap.
+                hide_previous_at = stop_waiting_time - interval + duration
         for target_index in _get_target_indices(index, trial):
             t0 = tm.clock.getTime()
             is_central_target = target_index == trial["num_targets"]
@@ -315,19 +320,25 @@ class MotorTask:
                 stop_waiting_time = t0 + pre_target_delay
             if stop_waiting_time >= t0:
                 if trial["hide_target_when_reached"]:
-                    vis.update_target_colors(
-                        tm.targets,
-                        trial["show_inactive_targets"],
-                        None,
-                        tm.green_target_index,
-                    )
-                    if trial["show_target_labels"] and tm.target_labels is not None:
-                        vis.update_target_label_colors(
-                            tm.target_labels, trial["show_inactive_targets"], None
-                        )
+                    hide_previous_at = t0
                 # ensure we get at least a single flip
                 should_continue_waiting = True
                 while should_continue_waiting:
+                    if (
+                        hide_previous_at is not None
+                        and tm.clock.getTime() >= hide_previous_at
+                    ):
+                        vis.update_target_colors(
+                            tm.targets,
+                            trial["show_inactive_targets"],
+                            None,
+                            tm.green_target_index,
+                        )
+                        if trial["show_target_labels"] and tm.target_labels is not None:
+                            vis.update_target_label_colors(
+                                tm.target_labels, trial["show_inactive_targets"], None
+                            )
+                        hide_previous_at = None
                     if trial["freeze_cursor_between_targets"]:
                         self.mouse.setPos(mouse_pos)
                     vis.draw_and_flip(self.win, tm.drawables, self.kb)

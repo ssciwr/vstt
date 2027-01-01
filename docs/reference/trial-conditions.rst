@@ -45,10 +45,18 @@ the screen height (i.e. a line of length 1.0 in these units would extend from th
    * Default: ``0 1 2 3 4 5 6 7``
 * Fixed target display intervals
    * Enable to display a new target at fixed intervals
-   * The interval is given by "Target display duration" below
+   * Set the interval between the onsets of consecutive outer targets below
    * The interval is not affected by the cursor reaching the target or not
    * If enabled, "Central target display duration" and "Delay between targets" are ignored
    * Default: ``disabled``
+* Fixed interval (secs, 0 = target duration)
+   * Only used when "Fixed target display intervals" is enabled
+   * Set this to a longer time than "Target display duration" to leave a gap between targets.
+     For example, an interval of 1.5 seconds and a duration of 0.5 seconds allow up to
+     0.5 seconds to reach the target, with a new outer target every 1.5 seconds.
+   * Zero or an interval shorter than the target duration uses the target duration.
+     This also applies to experiments saved before this setting was added.
+   * Default: ``0.0``
 * Target display duration (secs)
    * How long each outer target should be displayed for
    * Default: ``5.0``

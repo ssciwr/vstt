@@ -50,6 +50,7 @@ def default_trial() -> Trial:
         "show_target_labels": False,
         "target_labels": "0 1 2 3 4 5 6 7",
         "fixed_target_intervals": False,
+        "fixed_target_interval": 0.0,
         "target_duration": 5.0,
         "central_target_duration": 5.0,
         "pre_target_delay": 0.0,
@@ -91,6 +92,7 @@ def trial_labels() -> dict:
         "show_target_labels": "Display target labels",
         "target_labels": "Target labels",
         "fixed_target_intervals": "Fixed target display intervals",
+        "fixed_target_interval": "Fixed interval (secs, 0 = target duration)",
         "target_duration": "Target display duration (secs)",
         "central_target_duration": "Central target display duration (secs)",
         "pre_target_delay": "Delay before outer target display (secs)",
@@ -131,6 +133,7 @@ def trial_groups() -> dict[str, list[str]]:
             "show_target_labels",
             "target_labels",
             "fixed_target_intervals",
+            "fixed_target_interval",
             "target_duration",
             "central_target_duration",
             "pre_target_delay",
@@ -269,6 +272,7 @@ def import_and_validate_trial(trial_or_dict: Mapping[str, Any]) -> Trial:
     # make any negative time durations zero
     for duration in [
         "condition_timeout",
+        "fixed_target_interval",
         "target_duration",
         "central_target_duration",
         "pre_target_delay",

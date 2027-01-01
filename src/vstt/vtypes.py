@@ -20,6 +20,7 @@ class Trial(TypedDict):
     show_target_labels: bool
     target_labels: str
     fixed_target_intervals: bool
+    fixed_target_interval: float
     target_duration: float
     central_target_duration: float
     pre_target_delay: float
